@@ -1,322 +1,157 @@
-# DIGITAL FORENSICS PRACTICAL NOTES
+Experiment 1 – Footprinting using OSINT
+1. Open Google → Search organization name.
+2. Search Google Dorks → site:example.com
+3. Open WHOIS → Enter domain name → Search.
+4. Open DNS Checker → Enter domain → Check A, MX, NS records.
+5. Open BuiltWith → Enter domain → Identify technologies.
+6. Open LinkedIn → Search organization → Find employees.
+7. Open Naukri → Search organization → Find job details.
+8. Open Google Maps → Search organization → Find location.
+9. Take screenshots → Write observations → Conclusion.
+Remember: Google Dork syntax. Organization/domain: given by faculty or selected by you.
 
-## EXPERIMENT 4 – PASSWORD RECOVERY USING JOHN THE RIPPER / CAIN
+Experiment 4 – Password Cracking using John the Ripper
+Step 1–6: Execute these commands in Kali Terminal in order.
+# 1. Go to Desktop
+cd ~/Desktop
 
-### PART A – JOHN THE RIPPER (KALI LINUX)
+# 2. Install John the Ripper
+sudo apt install john -y
 
-**1. Create a User**
+# 3. Generate MD5 hash and save it
+echo -n 'password@1234' | md5sum | awk '{print $1}' > johnhash.txt
 
-    sudo useradd testuser
-    sudo passwd testuser
+# 4. Create a wordlist
+echo -e 'password@1234' > wordlist_john.txt
 
-Set password: password
+# 5. Perform dictionary attack
+john --format=raw-md5 johnhash.txt --wordlist=wordlist_john.txt
 
-**2. Extract the Wordlist**
+# 6. Display cracked password
+john --show --format=raw-md5 johnhash.txt
 
-    sudo gzip -d /usr/share/wordlists/rockyou.txt.gz
 
-**3. Extract Password Hashes**
+Remember: Commands. Password and wordlist are given or created by you.
 
-    sudo unshadow /etc/passwd /etc/shadow > /tmp/crack.txt
+Experiment 6 – Static Data Acquisition using FTK Imager
+1. Open FTK Imager → Run as Administrator.
+2. File → Create Disk Image.
+3. Select Physical Drive → Next.
+4. Select target drive → Finish.
+5. Select E01 format → Next.
+6. Enter Case Number, Evidence Number, Examiner Name → Next.
+7. Select destination folder → Enter filename → Finish.
+8. Click Add → Tick Verify Images → Start.
+9. Wait for completion → Check MD5/SHA1 hashes → Confirm Match.
+10. File → Add Evidence Item → Image File → Select E01 → Finish.
+Remember: E01, Verify Images, MD5 and SHA1. No code.
 
-**4. Crack the Password**
+Experiment 8 – Password Cracking using Hashcat
+# 1. Go to Desktop
+cd ~/Desktop
 
-    john --wordlist=/usr/share/wordlists/rockyou.txt /tmp/crack.txt
+# 2. Install Hashcat
+sudo apt install hashcat -y
 
-**5. Display the Result**
+# 3. Generate MD5 hash and save it
+echo -n 'password123' | md5sum | awk '{print $1}' > hashes8.txt
 
-    john --show /tmp/crack.txt
+# 4. Create wordlist
+echo -e 'password123\nadmin123\npassword456' > wordlist8.txt
 
-Expected output: testuser:password
+# 5. Perform dictionary attack
+hashcat -m 0 -a 0 hashes8.txt wordlist8.txt
 
-### PART B – CAIN (WINDOWS)
+# 6. Display cracked password
+hashcat -m 0 --show hashes8.txt
 
-1. Open Cain as Administrator.
-2. Go to the Cracker tab.
-3. Select LM & NTLM Hashes.
-4. Import the password hashes.
-5. Select the appropriate wordlist.
-6. Start the dictionary attack.
-7. Check the recovered password.
 
-### VIVA
+Remember: Commands. Hash and wordlist are generated using commands above.
 
-John the Ripper is mainly used in Linux, whereas Cain is an older Windows password recovery tool. Both are used to recover passwords by testing password candidates against hashes.
+Experiment 9 – Wi-Fi Traffic Analysis using Wireshark
+1. Open Kali Linux → Open Terminal.
+2. Type wireshark → Press Enter.
+3. File → Open → Select PCAP file.
+4. Enter MAC filter → Press Enter.
+wlan.addr == 0c:f3:46:fd:e3:cd
 
----
 
-## EXPERIMENT 11 – NETWORK ANALYSIS USING KALI LINUX
+5. Find Probe Requests.
+wlan.fc.type_subtype == 0x04
 
-Target: google.com
 
-**1. Ping – Check Network Connectivity**
+6. Find Association Requests.
+wlan.fc.type_subtype == 0x00
 
-    ping -c 4 google.com
 
-**2. Traceroute – Trace the Network Path**
+7. Find Deauthentication.
+wlan.fc.type_subtype == 0x0c
 
-    traceroute google.com
 
-If not installed:
+8. Note MAC, SSID, BSSID and timestamps.
+9. Create timeline → File → Export Specified Packets → Save.
+Remember: 4 filters. PCAP file and target MAC are provided by faculty/capture.
 
-    sudo apt install traceroute -y
+Experiment 11 – Network Analysis using Kali Linux
+Aim: To analyse a network using commands like Ping, Traceroute and Netstat.
 
-**3. Netstat – Check Listening Ports**
+Step 1: Open Kali Linux, terminal.
 
-    netstat -tuln
+Step 2: Check network connectivity (PING)
 
-Alternative:
+Type:
+ping -c 4 google.com
 
-    ss -tuln
 
-**4. DNS Lookup – Find IP Address**
+Step 3: Check the route (TRACEROUTE)
 
-    nslookup google.com
+Type:
+traceroute google.com
 
-**5. Check Network Configuration**
 
-    ip a
+or
+tracepath google.com
 
-To check the default gateway:
 
-    ip route
+Step 4: Check network connections (NETSTAT)
 
-### VIVA
+Type:
+netstat -tuln
 
-- Ping checks network connectivity.
-- Traceroute identifies the path taken by network packets.
-- Netstat displays listening ports and network connections.
-- Nslookup checks DNS information.
-- IP displays network interface information.
 
----
+If unavailable, type:
+ss -tuln
 
-## EXPERIMENT 12 – FORENSIC EXAMINATION: CRACKING MD5 AND SHA-256 HASHES
 
-### PART 1 – GENERATE HASHES
+Step 5: Result
 
-**1. Generate MD5 Hash**
+Network analysis was successfully performed using Ping, Traceroute and Netstat commands.
 
-    echo -n "password" | md5sum
+Remember: Commands. Website is given or you can use google.com.
 
-Expected hash:
+Experiment 12 – Hash Generation and Cracking using Hashcat
+cd ~/Desktop
 
-    5f4dcc3b5aa765d61d8327deb882cf99
+# 1. Generate MD5 hash
+echo -n 'Password@1234' | md5sum | awk '{print $1}' > hashes.txt
 
-**2. Generate SHA-256 Hash**
+# 2. Generate MD5 hash for dhruti2005
+echo -n 'dhruti2005' | md5sum | awk '{print $1}' >> hashes.txt
 
-    echo -n "password" | sha256sum
+# 3. Generate SHA-256 hash
+echo -n 'abcde1234$' | sha256sum | awk '{print $1}' >> hashes.txt
 
-Expected hash:
+# 4. Create wordlist
+echo -e 'Password@1234\ndhruti2005\nabcde1234$' > wordlist.txt
 
-    5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8
+# 5. Crack MD5 hashes
+hashcat -m 0 -a 0 hashes.txt wordlist.txt
 
-### PART 2 – SAVE HASHES INTO FILES
+# 6. Crack SHA-256 hash
+hashcat -m 1400 -a 0 hashes.txt wordlist.txt
 
-**MD5:**
+# 7. Display cracked MD5 passwords
+hashcat -m 0 --show hashes.txt
 
-    echo -n "5f4dcc3b5aa765d61d8327deb882cf99" > /tmp/md5.txt
-
-**SHA-256:**
-
-    echo -n "5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8" > /tmp/sha256.txt
-
-### PART 3 – CRACK USING JOHN THE RIPPER
-
-**Crack MD5:**
-
-    john --format=Raw-MD5 --wordlist=/usr/share/wordlists/rockyou.txt /tmp/md5.txt
-
-**Crack SHA-256:**
-
-    john --format=Raw-SHA256 --wordlist=/usr/share/wordlists/rockyou.txt /tmp/sha256.txt
-
-**Display Results:**
-
-    john --show /tmp/md5.txt
-    john --show /tmp/sha256.txt
-
-### PART 4 – CRACK USING HASHCAT (OPTIONAL)
-
-**MD5:**
-
-    hashcat -m 0 /tmp/md5.txt /usr/share/wordlists/rockyou.txt
-
-**SHA-256:**
-
-    hashcat -m 1400 /tmp/sha256.txt /usr/share/wordlists/rockyou.txt
-
-- -m 0 = MD5
-- -m 1400 = SHA-256
-
-### PART 5 – FORENSIC REPORT
-
-1. Case Details – Date, Examiner Name, System Name.
-2. Evidence – Hash file location and hash type.
-3. Tools Used – John the Ripper and Hashcat.
-4. Procedure – Commands used for hash generation and cracking.
-5. Result – The recovered password was password.
-
-### VIVA
-
-MD5 and SHA-256 are one-way hash functions. They cannot be directly reversed. Password recovery is performed by generating candidate hashes and comparing them with the original hash.
-
-John the Ripper and Hashcat are tools used for password recovery through dictionary attacks and other cracking techniques.
-
----
-
-## EXPERIMENT – FTK IMAGER: CREATING AN E01 DISK IMAGE
-
-### PROCEDURE
-
-1. Open FTK Imager.
-2. Click File → Create Disk Image.
-3. Select Logical Drive.
-4. Select the required drive (e.g., C:).
-5. Click Add.
-6. Select E01 as the image type.
-7. Click Next.
-8. Enter the case details:
-   - Case Number
-   - Evidence Number
-   - Description
-   - Examiner
-   - Notes
-9. Select the destination folder on another drive (e.g., D:).
-10. Enter the image file name: win_image
-11. Set Image Fragment Size to 8000 if specified.
-12. Set Compression to 6 if specified.
-13. Click Finish.
-14. Click Start to begin creating the image.
-
-The E01 image will be saved in the selected destination folder.
-
-### VIVA
-
-FTK Imager is a forensic imaging tool used to create forensic copies of storage devices. E01 is a forensic image format that supports metadata and integrity verification.
-
----
-
-## EXPERIMENT – PHOTOREC: RECOVERING DELETED FILES
-
-### PROCEDURE
-
-**1. Create a Test Folder**
-
-- Create a folder named Test on the Desktop.
-- Add a photo to the folder.
-
-**2. Delete the Photo**
-
-- Delete the photo from the folder.
-- Delete it from the Recycle Bin as well.
-
-**3. Open PhotoRec**
-
-- Download PhotoRec.
-- Extract the downloaded ZIP file.
-- Open qphotorec_win.exe.
-
-**4. Select the Drive**
-
-- Select the drive containing the deleted photo.
-
-**5. Select the Partition**
-
-- Select the relevant partition (e.g., NTFS / MS Data).
-
-**6. Select File System**
-
-- Select FAT/NTFS/HFS+/ReiserFS.
-
-**7. Select Scan Option**
-
-- Free – Scans unallocated space.
-- Whole – Scans the entire partition.
-
-Select Whole if instructed in the practical.
-
-**8. Select Destination**
-
-- Click Browse.
-- Select a separate folder or drive to save recovered files.
-
-**9. Start Recovery**
-
-- Click Search.
-- Wait for the scanning process to complete.
-
-**10. Check Recovered Files**
-
-- Open the destination folder.
-- Check the recovered photos.
-
-### VIVA
-
-PhotoRec is a file recovery tool used to recover deleted files. It uses file carving techniques to identify and recover files based on their file signatures.
-
----
-
-## EXPERIMENT – AUTOPSY: FORENSIC EXAMINATION
-
-### PROCEDURE
-
-**1. Open Autopsy**
-
-- Open Autopsy on Windows.
-
-**2. Create a New Case**
-
-- Click New Case.
-- Enter the case name (e.g., Test_Case).
-- Click Next.
-
-**3. Add Data Source**
-
-- Click Add Data Source.
-
-**4. Select Source Type**
-
-- Select Disk Image or VM File.
-- Click Next.
-
-**5. Select Image File**
-
-- Click Browse.
-- Select the forensic image file provided.
-- Click Next.
-
-**6. Configure Ingest Modules**
-
-- Select the required ingest modules.
-- Keep the default selections if instructed.
-- Click Next → Finish.
-
-**7. Wait for Analysis**
-
-- Allow Autopsy to process the image.
-- Wait for the ingest process to complete.
-
-**8. View Deleted Files**
-
-Navigate to:
-
-Views → File Views → Deleted Files
-
-**9. Extract Deleted Files**
-
-- Select the required deleted file.
-- Right-click and select Extract File(s) or the available export option.
-- Choose the destination folder.
-
-**10. Generate Report**
-
-- Click Generate Report.
-- Select HTML.
-- Configure the report and click Generate.
-
-### VIVA
-
-Autopsy is a digital forensic investigation tool used to examine disk images, recover deleted files, analyse file systems, and investigate digital evidence.
-
-FTK Imager creates forensic images, whereas Autopsy analyses those images.
+# 8. Display cracked SHA-256 password
+hashcat -m 1400 --show hashes.txt
